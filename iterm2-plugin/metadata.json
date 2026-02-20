@@ -1,0 +1,7 @@
+{
+    "name": "Term-Relay",
+    "description": "Share terminal sessions to term-relay Hub for remote control",
+    "version": "0.1.0",
+    "author": "cpunion",
+    "dependencies": ["websockets"]
+}
