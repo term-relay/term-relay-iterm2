@@ -23,7 +23,11 @@ Notes:
   - list requires iTerm2 bridge support for JSONL message:
       {"type":"list_targets"} -> {"type":"targets","targets":[...]}
   - --tab FILTER supports tab index, tab id, or tab title substring.
-  - share runs the existing extension launcher with auto-tmux disabled.
+  - share runs the extension launcher with auto-tmux disabled.
+  - launcher resolution order:
+      1) TERM_RELAY_EXT_LAUNCHER (explicit override)
+      2) term-relay-ext in PATH
+      3) ../term-relay-cli/dev/term-relay-ext.sh (sibling checkout)
 EOF
 }
 
@@ -52,6 +56,34 @@ normalize_target() {
     return 0
   fi
   printf "iterm2://pane/%s" "$value"
+}
+
+resolve_ext_launcher() {
+  local launcher="${TERM_RELAY_EXT_LAUNCHER:-}"
+  if [[ -n "$launcher" ]]; then
+    if [[ -x "$launcher" ]]; then
+      printf "%s" "$launcher"
+      return 0
+    fi
+    fail "TERM_RELAY_EXT_LAUNCHER is not executable: $launcher"
+  fi
+
+  if command -v term-relay-ext >/dev/null 2>&1; then
+    command -v term-relay-ext
+    return 0
+  fi
+
+  launcher="$ROOT_DIR/../term-relay-cli/dev/term-relay-ext.sh"
+  if [[ -x "$launcher" ]]; then
+    printf "%s" "$launcher"
+    return 0
+  fi
+
+  fail "term-relay-ext launcher not found
+hint:
+  1) set TERM_RELAY_EXT_LAUNCHER=/path/to/term-relay-ext
+  2) or ensure term-relay-ext is in PATH
+  3) or checkout sibling repo at ../term-relay-cli"
 }
 
 cmd="${1:-}"
@@ -229,10 +261,11 @@ PY
     [[ -n "$target" ]] || fail "share requires a pane id or iterm2://pane/<id>"
     require_socket "$socket_path"
     target_uri="$(normalize_target "$target")"
+    ext_launcher="$(resolve_ext_launcher)"
 
     TERM_RELAY_AUTO_TMUX=0 \
     TERM_RELAY_ITERM2_BRIDGE_SOCKET="$socket_path" \
-    exec "$ROOT_DIR/dev/term-relay-ext.sh" \
+    exec "$ext_launcher" \
       --hub "$hub_url" \
       -ext-manifest "$manifest_path" \
       "$target_uri"
