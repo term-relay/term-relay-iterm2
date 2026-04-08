@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEFAULT_HUB_URL="${TERM_RELAY_HUB_URL:-http://localhost:17283}"
+DEFAULT_HUB_URL="${TERM_RELAY_HUB_URL:-https://termrelay.app:8443/}"
 DEFAULT_SOCKET="${TERM_RELAY_ITERM2_BRIDGE_SOCKET:-/tmp/term-relay-iterm2.sock}"
 DEFAULT_MANIFEST="extensions/python-iterm2/term-relay.extension.json"
 
@@ -16,7 +16,7 @@ Examples:
   dev/iterm2-relay.sh list
   dev/iterm2-relay.sh list --tab codex
   dev/iterm2-relay.sh list --tab 3
-  dev/iterm2-relay.sh share p3A9D6CCB6E2D4E5F91A7F0A7B1C2D3E -hub http://localhost:17283
+  dev/iterm2-relay.sh share p3A9D6CCB6E2D4E5F91A7F0A7B1C2D3E
   dev/iterm2-relay.sh share iterm2://pane/p3A9... --socket /tmp/term-relay-iterm2.sock
 
 Notes:
@@ -24,6 +24,7 @@ Notes:
       {"type":"list_targets"} -> {"type":"targets","targets":[...]}
   - --tab FILTER supports tab index, tab id, or tab title substring.
   - share runs the extension launcher with auto-tmux disabled.
+  - default Hub is https://termrelay.app:8443/; pass -hub http://localhost:17283 for local testing.
   - launcher resolution order:
       1) TERM_RELAY_EXT_LAUNCHER (explicit override)
       2) term-relay-ext in PATH

@@ -41,17 +41,20 @@ Optional filters:
 ## 3) Share One Existing Pane
 
 ```bash
-./dev/iterm2-relay.sh share <pane-id> --hub http://localhost:17283
+./dev/iterm2-relay.sh share <pane-id>
 ```
 
 Equivalent URI form:
 
 ```bash
-./dev/iterm2-relay.sh share iterm2://pane/<pane-id> --hub http://localhost:17283
+./dev/iterm2-relay.sh share iterm2://pane/<pane-id>
 ```
 
 The helper exports `TERM_RELAY_ITERM2_BRIDGE_SOCKET` and invokes the extension
 launcher with `TERM_RELAY_AUTO_TMUX=0`.
+
+Default Hub is `https://termrelay.app:8443/`. When testing against a local Hub,
+pass `--hub http://localhost:17283` explicitly.
 
 ## 4) Stop
 
