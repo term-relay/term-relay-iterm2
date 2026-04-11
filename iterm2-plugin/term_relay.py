@@ -2,8 +2,8 @@
 """
 Term-Relay iTerm2 Plugin
 
-Share terminal sessions to term-relay Hub for remote control.
-Press Cmd+Shift+R (configurable) to toggle sharing for the current session.
+Share terminals to term-relay Hub for remote control.
+Press Cmd+Shift+R (configurable) to toggle sharing for the current terminal.
 """
 
 import iterm2
@@ -27,9 +27,9 @@ async def main(connection: iterm2.Connection):
     # Register the toggle share RPC
     @iterm2.RPC
     async def term_relay_toggle_share():
-        """Toggle terminal sharing for current session."""
+        """Toggle terminal sharing for the current terminal."""
         try:
-            # Get current session
+            # Get current terminal from the iTerm2 session API.
             window = app.current_terminal_window
             if not window:
                 print("[TermRelay] No active window")
@@ -42,16 +42,16 @@ async def main(connection: iterm2.Connection):
 
             session = tab.current_session
             if not session:
-                print("[TermRelay] No active session")
+                print("[TermRelay] No active terminal")
                 return
 
             # Toggle sharing
             is_shared = await session_manager.toggle_share(session)
 
             if is_shared:
-                # Show notification that session is now shared
+                # Show notification that terminal is now shared
                 # For production, we'd show a QR code popup here
-                print(f"[TermRelay] Session {session.session_id} is now shared")
+                print(f"[TermRelay] Terminal {session.session_id} is now shared")
 
                 # Get binding URL for display
                 url = await session_manager.get_binding_url()
@@ -59,7 +59,7 @@ async def main(connection: iterm2.Connection):
                     print(f"[TermRelay] Share URL: {url}")
                     # TODO: Display QR code in popup
             else:
-                print(f"[TermRelay] Session sharing stopped")
+                print(f"[TermRelay] Terminal sharing stopped")
 
         except Exception as e:
             print(f"[TermRelay] Error: {e}")

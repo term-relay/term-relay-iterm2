@@ -248,7 +248,7 @@ class Iterm2Backend:
             raise RuntimeError("target is required")
         session = self._find_session(session_id)
         if session is None:
-            raise RuntimeError(f"session not found: {session_id}")
+            raise RuntimeError(f"terminal not found: {session_id}")
 
         bridge_session = BridgeSession(
             session=session,
@@ -401,7 +401,7 @@ class BridgeService:
 
                     if msg_type == "input":
                         if state.session is None:
-                            raise RuntimeError("no attached session")
+                            raise RuntimeError("no attached terminal")
                         data_b64 = str(frame.get("data_b64") or "")
                         if not data_b64:
                             continue
@@ -411,7 +411,7 @@ class BridgeService:
 
                     if msg_type == "resize":
                         if state.session is None:
-                            raise RuntimeError("no attached session")
+                            raise RuntimeError("no attached terminal")
                         rows = int(frame.get("rows") or 0)
                         cols = int(frame.get("cols") or 0)
                         await state.session.resize(rows, cols)

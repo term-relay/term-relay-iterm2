@@ -1,6 +1,6 @@
 """
-Session manager for term-relay iTerm2 plugin.
-Implements Bury + Proxy Session pattern for seamless session sharing.
+Terminal manager for term-relay iTerm2 plugin.
+Implements a bury-and-proxy pattern for seamless terminal sharing.
 """
 
 import asyncio
@@ -13,7 +13,7 @@ from config import HUB_URL, CONFIG_DIR
 
 
 class SharedSession:
-    """Represents a shared iTerm2 session."""
+    """Represents a shared iTerm2 terminal."""
 
     def __init__(self, session: iterm2.Session, hub: HubClient):
         self.session = session
@@ -33,7 +33,7 @@ class SharedSession:
         # Bury the session
         await self.session.async_set_buried(True)
         self._is_buried = True
-        print(f"[SharedSession] Session {self.session_id} buried")
+        print(f"[SharedSession] Terminal {self.session_id} buried")
 
         # Connect to Hub
         if not await self.hub.connect():
@@ -50,10 +50,10 @@ class SharedSession:
         # Start receiving from Hub
         self._receive_task = asyncio.create_task(self.hub.run_receive_loop())
 
-        print(f"[SharedSession] Session {self.session_id} is now shared")
+        print(f"[SharedSession] Terminal {self.session_id} is now shared")
 
     async def stop(self):
-        """Stop sharing this session."""
+        """Stop sharing this terminal."""
         # Cancel tasks
         if self._stream_task:
             self._stream_task.cancel()
@@ -76,12 +76,12 @@ class SharedSession:
         if self._is_buried:
             await self.session.async_set_buried(False)
             self._is_buried = False
-            print(f"[SharedSession] Session {self.session_id} restored")
+            print(f"[SharedSession] Terminal {self.session_id} restored")
 
-        print(f"[SharedSession] Session {self.session_id} sharing stopped")
+        print(f"[SharedSession] Terminal {self.session_id} sharing stopped")
 
     async def _stream_output(self):
-        """Stream session output to Hub."""
+        """Stream terminal output to Hub."""
         try:
             async with self.session.get_screen_streamer(want_contents=True) as streamer:
                 while True:
@@ -131,7 +131,7 @@ class SharedSession:
 
 
 class SessionManager:
-    """Manages all shared sessions."""
+    """Manages all shared terminals."""
 
     def __init__(self):
         self._shared_sessions: Dict[str, SharedSession] = {}
@@ -162,11 +162,11 @@ class SessionManager:
             return True
 
     async def start_share(self, session: iterm2.Session):
-        """Start sharing a session."""
+        """Start sharing a terminal."""
         session_id = session.session_id
 
         if self.is_shared(session_id):
-            print(f"[SessionManager] Session {session_id} is already shared")
+            print(f"[SessionManager] Terminal {session_id} is already shared")
             return
 
         device = self._get_device()
@@ -182,9 +182,9 @@ class SessionManager:
             raise e
 
     async def stop_share(self, session_id: str):
-        """Stop sharing a session."""
+        """Stop sharing a terminal."""
         if not self.is_shared(session_id):
-            print(f"[SessionManager] Session {session_id} is not shared")
+            print(f"[SessionManager] Terminal {session_id} is not shared")
             return
 
         shared = self._shared_sessions[session_id]
@@ -192,7 +192,7 @@ class SessionManager:
         del self._shared_sessions[session_id]
 
     async def stop_all(self):
-        """Stop all shared sessions."""
+        """Stop all shared terminals."""
         for session_id in list(self._shared_sessions.keys()):
             await self.stop_share(session_id)
 

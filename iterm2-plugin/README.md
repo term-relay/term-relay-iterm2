@@ -1,6 +1,6 @@
 # Term-Relay iTerm2 Plugin
 
-Share your iTerm2 terminal sessions to term-relay Hub for remote control.
+Share your iTerm2 terminals to term-relay Hub for remote control.
 
 ## Installation
 
@@ -50,14 +50,14 @@ To add a keyboard shortcut for toggling share:
 
 ### Using Hotkey
 
-If you configured the hotkey, press `Cmd+Shift+R` in any terminal session.
+If you configured the hotkey, press `Cmd+Shift+R` in any terminal tab.
 
 ### What Happens
 
-1. The current session is **buried** (hidden but still running)
-2. The session connects to term-relay Hub
+1. The current terminal is **buried** (hidden but still running)
+2. The terminal connects to term-relay Hub
 3. A share URL is generated (check iTerm2 logs for now)
-4. Remote clients can control the session via the Hub
+4. Remote clients can control the terminal via the Hub
 
 To stop sharing, use the same menu item or hotkey again.
 
@@ -84,6 +84,6 @@ tail -f ~/Library/Application\ Support/iTerm2/Scripts/AutoLaunch/TermRelay/*.log
 
 ### Common Issues
 
-- **"No active session"**: Make sure a terminal tab is focused
+- **"No active terminal"**: Make sure a terminal tab is focused
 - **"Failed to connect to Hub"**: Check Hub URL and network connectivity
-- **Session not appearing**: The session is buried - use the share toggle again to restore it
+- **Terminal not appearing**: The terminal is buried - use the share toggle again to restore it

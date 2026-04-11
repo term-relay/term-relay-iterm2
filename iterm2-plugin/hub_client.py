@@ -1,6 +1,6 @@
 """
 Hub WebSocket client for term-relay.
-Implements the Hub protocol for session relay.
+Implements the Hub protocol for terminal relay.
 """
 
 import asyncio
@@ -35,7 +35,7 @@ class HubClient:
             if not self._token:
                 return False
 
-            # Create session
+            # Create terminal
             ssl_ctx = ssl.create_default_context()
             conn = aiohttp.TCPConnector(ssl=ssl_ctx)
             self._session = aiohttp.ClientSession(connector=conn)
